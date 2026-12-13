@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THERMOSHELTER – Smart Climate-Based Shelter Design System</title>
+<style>
+:root{--bg:#eef6fb;--card:#fff;--ink:#0b2545;--mute:#4d6480;--teal:#0f7c78;--teal2:#13a89e;--soft:#e3f1f8;--green:#8fd694;--side:#0b2545;--line:#d4e3ee;--err:#b3261e}
+[data-theme=dark]{--bg:#0a1626;--card:#12263d;--ink:#e6f1fa;--mute:#9db4cb;--soft:#183450;--line:#24435f;--side:#06101c;--teal:#2fc4b8;--err:#ff8a80}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh}
+.nav{width:210px;background:var(--side);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+.logo{color:#fff;font-weight:300;letter-spacing:.06em;padding:4px 10px 18px}.logo b{color:var(--green)}
+.nav button{background:none;border:0;color:#cfe3f3;text-align:left;font:inherit;padding:11px 12px;border-radius:10px;cursor:pointer}
+.nav button em{font-style:normal;margin-left:4px}
+.nav button:hover{background:#ffffff14}.nav button.on{background:linear-gradient(90deg,var(--teal),var(--teal2));color:#fff}
+main{flex:1;padding:18px;min-width:0}
+.hero{background:linear-gradient(120deg,#0b2545,#0f7c78 70%,#13a89e);color:#fff;border-radius:18px;padding:22px 28px;margin-bottom:18px;box-shadow:0 8px 24px #0b254533}
+.hero h1{margin:0;font-size:2.2rem;letter-spacing:.04em}.hero .sub{font-weight:600;margin:2px 0 10px;color:#bff0e8}.hero p{margin:0}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px;align-items:start}.col{display:grid;gap:18px}
+.card{background:var(--card);border-radius:16px;padding:22px;box-shadow:0 4px 18px #0b254518;border:1px solid var(--line)}
+.narrow{max-width:760px}
+h2{margin:0 0 14px;font-size:1.15rem}h3{margin:16px 0 6px;font-size:1rem;color:var(--teal)}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--ink);margin:6px 0 12px}
+input:focus,select:focus,button:focus-visible{outline:3px solid #13a89e88;outline-offset:1px}
+label{display:block;font-weight:600}
+button{font:inherit;cursor:pointer}
+.primary{width:100%;padding:12px;border:0;border-radius:10px;color:#fff;font-weight:600;background:linear-gradient(90deg,#1d4e89,var(--teal));display:flex;gap:8px;align-items:center;justify-content:center;transition:transform .15s,box-shadow .15s}
+.primary:hover{box-shadow:0 6px 16px #0f7c7855}.primary:active{transform:scale(.98)}.primary:disabled{opacity:.75;cursor:wait}
+.ghost{padding:11px 18px;border-radius:10px;border:1px solid var(--teal);background:none;color:var(--teal);font-weight:600}
+.spin{display:none;width:16px;height:16px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:r .7s linear infinite}
+.busy .spin{display:inline-block}@keyframes r{to{transform:rotate(360deg)}}
+.chips{margin-top:12px;color:var(--mute);font-size:.85rem}.chip{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:20px;padding:3px 11px;margin:2px 4px 2px 0}
+.error{margin-top:12px;padding:10px 12px;border-radius:10px;background:#b3261e1a;color:var(--err);border:1px solid var(--err)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--soft);border-radius:12px;padding:14px 6px;text-align:center;font-size:.85rem;color:var(--mute)}
+.stat strong{display:block;font-size:1.25rem;color:var(--ink);margin:2px 0 4px}.ic{font-size:1.4rem}
+.meta{margin:12px 0 0}.small{font-size:.8rem;color:var(--mute);margin:8px 0 0}
+.badge{background:var(--teal);color:#fff;border-radius:20px;padding:2px 12px;font-weight:600}
+.score{display:flex;gap:20px;align-items:center;background:linear-gradient(120deg,#0b2545,#0f7c78);color:#fff;border-radius:14px;padding:16px 20px}
+.score .small{color:#bfe6f0}.track{fill:none;stroke:#ffffff30;stroke-width:10}
+.arc{fill:none;stroke:var(--green);stroke-width:10;stroke-linecap:round;stroke-dasharray:314;stroke-dashoffset:314;transition:stroke-dashoffset 1s ease}
+.lbl{opacity:.85}.big{font-size:2.1rem;font-weight:700}.lvl{font-weight:600;color:var(--green)}
+.house{background:linear-gradient(#e3f4fb,#f0faf1);border-radius:14px;margin:14px 0;padding:8px;text-align:center}.house svg{width:100%;max-width:340px}
+[data-theme=dark] .house{background:linear-gradient(#183450,#1b3a3a)}
+.rec dt{font-weight:700;margin-top:12px}.rec dd{margin:2px 0 0;color:var(--mute)}
+ul{padding-left:20px;margin:4px 0}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 10px 5px 0;vertical-align:top;border-bottom:1px solid var(--line)}th{width:42%}
+.actions{display:flex;gap:10px;margin-top:18px}.actions .primary{width:auto;padding:11px 20px}
+.empty{color:var(--mute)}
+@media(max-width:860px){
+ body{flex-direction:column}
+ .nav{position:fixed;bottom:0;top:auto;left:0;right:0;width:auto;height:auto;flex-direction:row;padding:6px;z-index:5;justify-content:space-around}
+ .nav .logo{display:none}.nav button{padding:6px 4px;font-size:1.2rem;text-align:center;flex:1}.nav button em{display:block;font-size:.62rem;margin:0}
+ main{padding:12px 12px 84px}.grid{grid-template-columns:1fr}.hero h1{font-size:1.6rem}.score{flex-direction:column;text-align:center}
+}
+@media(max-width:480px){.stats{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.nav,.hero,.actions,.page:not(#page-results){display:none!important}#page-results{display:block!important}body{display:block;background:#fff;color:#000}.card{box-shadow:none;border:0}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Main">
+  <div class="logo">THERMO<b>SHELTER</b></div>
+  <button data-page="home" class="on">🏠 <em>Home</em></button>
+  <button data-page="design">📐 <em>Design Shelter</em></button>
+  <button data-page="results">📊 <em>View Results</em></button>
+  <button data-page="about">ℹ️ <em>About</em></button>
+  <button data-page="settings">⚙️ <em>Settings</em></button>
+</nav>
+<main>
+<header class="hero">
+  <h1>THERMOSHELTER</h1>
+  <p class="sub">Smart Climate-Based Shelter Design System</p>
+  <p>Enter a location to analyse its long-term average climate and get a suitable shelter design.</p>
+</header>
+
+<section class="page active" id="page-home">
+  <div class="grid">
+    <div class="col">
+      <div class="card">
+        <h2>📍 Enter Location</h2>
+        <input id="loc" type="text" placeholder="Enter location (e.g. Chennai)" autocomplete="off" aria-label="Location">
+        <button id="go" class="primary"><i class="spin"></i><span>Analyse Average Climate</span></button>
+        <div class="chips">Try: <button class="chip">Chennai</button><button class="chip">Coimbatore</button><button class="chip">Delhi</button><button class="chip">Mumbai</button><button class="chip">Shimla</button></div>
+        <div id="err" class="error" role="alert" hidden></div>
+      </div>
+      <div class="card">
+        <h2>🌡️ Average Climate Overview</h2>
+        <div class="stats">
+          <div class="stat"><span class="ic">☀️</span><strong id="vTemp">--</strong>Average Temperature</div>
+          <div class="stat"><span class="ic">💧</span><strong id="vHum">--</strong>Average Humidity</div>
+          <div class="stat"><span class="ic">🌬️</span><strong id="vWind">--</strong>Average Wind Speed</div>
+        </div>
+        <p class="meta"><b>Climate Type:</b> <span id="vType" class="badge">--</span></p>
+        <p class="meta"><b>Solar radiation:</b> <span id="vRad">--</span></p>
+        <p class="small" id="vSrc"></p>
+      </div>
+    </div>
+    <div class="card">
+      <h2>✅ Recommended Shelter Design</h2>
+      <div class="score">
+        <svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="track"/><circle id="ring" cx="60" cy="60" r="50" class="arc" transform="rotate(-90 60 60)"/></svg>
+        <div><div class="lbl">Thermal Comfort Score</div><div class="big"><span id="scoreNum">--</span> / 100</div><div id="scoreLevel" class="lvl">Not analysed yet</div><div class="small" id="scoreWhy"></div></div>
+      </div>
+      <p class="small">Indicative design score from a transparent prototype formula, not a certified thermal comfort measurement.</p>
+      <div class="house">
+        <svg viewBox="0 0 200 120" role="img" aria-label="Shelter illustration">
+          <rect x="0" y="108" width="200" height="12" fill="#8fd694"/>
+          <rect x="40" y="54" width="120" height="56" fill="#f1d9b5"/>
+          <polygon id="roof" points="22,54 100,24 178,54" fill="#0f7c78"/>
+          <rect x="92" y="84" width="16" height="26" fill="#7a5a3a"/>
+          <rect id="win1" x="60" y="74" width="20" height="18" fill="#bfe6f5" stroke="#0b2545"/>
+          <rect id="win2" x="120" y="74" width="20" height="18" fill="#bfe6f5" stroke="#0b2545"/>
+          <rect id="awn1" x="56" y="68" width="28" height="3" fill="#0b2545"/>
+          <rect id="awn2" x="116" y="68" width="28" height="3" fill="#0b2545"/>
+        </svg>
+      </div>
+      <dl class="rec">
+        <dt>🏠 Recommended Roof</dt><dd id="rRoof">--</dd>
+        <dt>🧱 Recommended Walls</dt><dd id="rWalls">--</dd>
+        <dt>🪨 Suggested Materials</dt><dd id="rMat">--</dd>
+        <dt>🌬️ Ventilation Strategy</dt><dd id="rVent">--</dd>
+        <dt>🌞 Solar Protection</dt><dd id="rSolar">--</dd>
+        <dt>🧭 Shelter Orientation</dt><dd id="rOrient">--</dd>
+      </dl>
+      <div id="tipsBox" hidden><h3>Improvement suggestions</h3><ul id="tips"></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-design">
+  <div class="card narrow">
+    <h2>📐 Design Shelter</h2>
+    <p>Start from the recommended design, then change a choice to see the Thermal Comfort Score update on Home and in Results.</p>
+    <label>Roof<select id="sel-roof"></select></label>
+    <label>Walls<select id="sel-walls"></select></label>
+    <label>Openings<select id="sel-openings"></select></label>
+    <label>Solar shading<select id="sel-shading"></select></label>
+    <p class="meta" id="dsNote"></p>
+    <button id="useRec" class="primary">Use recommended design</button>
+  </div>
+</section>
+
+<section class="page" id="page-results">
+  <div class="card narrow">
+    <h2>📊 Results</h2>
+    <div id="reportBox"></div>
+    <div class="actions"><button id="dl" class="primary">Download report</button><button id="pr" class="ghost">Print report</button></div>
+  </div>
+</section>
+
+<section class="page" id="page-about">
+  <div class="card narrow">
+    <h2>ℹ️ About THERMOSHELTER</h2>
+    <p>THERMOSHELTER is a college prototype that recommends a shelter design for a place from its long-term average climate.</p>
+    <p><b>How it works:</b> (1) the location is converted to coordinates with the Open-Meteo Geocoding API; (2) hourly temperature, humidity and wind, and daily solar radiation, are retrieved from the Open-Meteo Historical Weather API (ERA5 reanalysis) for 1 Jan 2020 – 31 Dec 2024 and averaged; (3) the climate is classified; (4) a roof, wall, material, ventilation and shading strategy is recommended; (5) a Thermal Comfort Score is calculated.</p>
+    <p><b>Classification:</b> below 15 °C = Cold; 25 °C or above = Hot and Humid (humidity ≥ 60 %) or Hot and Dry; otherwise Moderate.</p>
+    <p><b>Score:</b> roof 30 + walls 25 + openings 20 + shading 15 + site severity 10 points, minus penalties for high solar radiation with weak shading and for low wind in humid climates. It is indicative only.</p>
+  </div>
+</section>
+
+<section class="page" id="page-settings">
+  <div class="card narrow">
+    <h2>⚙️ Settings</h2>
+    <label>Theme<select id="themeSel"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    <button id="reset" class="ghost">Clear analysis</button>
+  </div>
+</section>
+</main>
+<script>
+'use strict';
+/* ========= THERMOSHELTER – logic =========
+   Pure functions first (testable in Node), DOM code at the bottom. */
+const PERIOD = { start: '2020-01-01', end: '2024-12-31', label: '1 Jan 2020 – 31 Dec 2024 (5 years)' };
+const CODES = ['hot-dry', 'hot-humid', 'moderate', 'cold'];
+const CLIMATES = { 'hot-dry': 'Hot and Dry', 'hot-humid': 'Hot and Humid', moderate: 'Moderate', cold: 'Cold' };
+
+// Design options. fit = suitability (0–1) for [hot-dry, hot-humid, moderate, cold].
+const OPTIONS = {
+  roof: [
+    { id: 'ins_flat', label: 'Insulated flat roof (reflective finish)', fit: [.95, .35, .7, .6] },
+    { id: 'sloped', label: 'Sloped roof with ventilated attic', fit: [.45, .95, .7, .5] },
+    { id: 'ins_pitched', label: 'Well-insulated pitched roof', fit: [.6, .55, .95, .95] }],
+  walls: [
+    { id: 'thick', label: 'Thick masonry walls (300 mm+)', fit: [.95, .3, .7, .7] },
+    { id: 'light', label: 'Lightweight ventilated walls', fit: [.3, .95, .55, .2] },
+    { id: 'balanced', label: 'Balanced cavity walls (~200 mm)', fit: [.6, .55, .95, .6] },
+    { id: 'insulated', label: 'Thick insulated walls', fit: [.7, .3, .65, .95] }],
+  openings: [
+    { id: 'small', label: 'Small shaded openings', fit: [.95, .35, .6, .7] },
+    { id: 'large', label: 'Large cross-ventilated openings', fit: [.3, .95, .7, .25] },
+    { id: 'balanced', label: 'Balanced, well-placed windows', fit: [.6, .6, .95, .6] },
+    { id: 'minimal', label: 'Minimal, controlled openings', fit: [.55, .2, .5, .95] }],
+  shading: [
+    { id: 'external', label: 'External shading (louvres, deep eaves)', fit: [.95, .9, .7, .3] },
+    { id: 'moderate', label: 'Moderate overhangs', fit: [.6, .65, .9, .7] },
+    { id: 'none', label: 'No dedicated shading', fit: [.15, .2, .5, .9] }]
+};
+const WEIGHTS = { roof: 30, walls: 25, openings: 20, shading: 15 }; // + 10 site points = 100
+
+const RECS = {
+  'hot-dry': { sel: { roof: 'ins_flat', walls: 'thick', openings: 'small', shading: 'external' },
+    roof: 'Flat or insulated roof with a reflective (cool) finish',
+    walls: 'Thick, high-thermal-mass walls that delay daytime heat',
+    materials: 'Hollow clay bricks, stabilised earth, stone, lime plaster, cool-roof paint',
+    ventilation: 'Small high openings, night-time purge ventilation, shaded courtyard',
+    solar: 'Deep external shading on every opening, light-coloured exterior',
+    orient: 'Long axis east–west; keep east/west walls nearly windowless' },
+  'hot-humid': { sel: { roof: 'sloped', walls: 'light', openings: 'large', shading: 'external' },
+    roof: 'Sloped roof with wide eaves and a ventilated attic',
+    walls: 'Lightweight walls that dry quickly and store little heat',
+    materials: 'Bamboo, treated timber, fibre-cement, coated metal sheets, moisture-resistant finishes',
+    ventilation: 'Large operable openings on opposite walls for cross ventilation, ridge vents',
+    solar: 'Wide overhangs, louvres and verandas; plant shade trees on the sun side',
+    orient: 'Face the main openings toward the prevailing wind; keep the plan narrow' },
+  moderate: { sel: { roof: 'ins_pitched', walls: 'balanced', openings: 'balanced', shading: 'moderate' },
+    roof: 'Insulated roof (pitched or low-slope)',
+    walls: 'Balanced wall thickness with a cavity or light insulation',
+    materials: 'Brick or concrete block, insulated panels, double-glazed windows',
+    ventilation: 'Properly positioned windows that allow natural ventilation in mild seasons',
+    solar: 'Moderate overhangs; let low winter sun in, block high summer sun',
+    orient: 'Main glazing toward the equator-facing side' },
+  cold: { sel: { roof: 'ins_pitched', walls: 'insulated', openings: 'minimal', shading: 'none' },
+    roof: 'Well-insulated pitched roof (high R-value)',
+    walls: 'Thick insulated walls with an airtight layer',
+    materials: 'Insulated concrete, stone or brick masonry, mineral wool, triple-glazed windows',
+    ventilation: 'Controlled ventilation with heat recovery; avoid draughts and large openings',
+    solar: 'Maximise winter sun gain; avoid permanent shading',
+    orient: 'Main glazing toward the equator-facing side; shelter the north-facing wall from wind' }
+};
+
+function meanOf(arr) { const v = (arr || []).filter(Number.isFinite); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN; }
+
+// Climate classification from long-term mean temperature (°C) and relative humidity (%)
+function classify(t, h) {
+  if (t < 15) return 'cold';
+  if (t >= 25) return h >= 60 ? 'hot-humid' : 'hot-dry';
+  return 'moderate';
+}
+function recommend(code) { return RECS[code]; }
+const findOpt = (k, id) => OPTIONS[k].find(o => o.id === id);
+
+// Indicative score: weighted fit of each design choice + site points. Not a certified measure.
+function calcScore(sel, avg, code) {
+  const ci = CODES.indexOf(code), parts = [], tips = [], notes = [];
+  let total = 0;
+  for (const k of Object.keys(WEIGHTS)) {
+    const o = findOpt(k, sel[k]), fit = o.fit[ci], got = WEIGHTS[k] * fit;
+    total += got; parts.push({ key: k, label: o.label, max: WEIGHTS[k], got, fit });
+    if (fit < 0.6) { const best = findOpt(k, RECS[code].sel[k]); tips.push(`Change ${k} to "${best.label}" (suits ${CLIMATES[code]} climate).`); }
+  }
+  const harsh = Math.min(1, Math.abs(avg.temp - 24) / 16);   // 0 = ideal mean temp, 1 = extreme
+  const site = 10 * (1 - harsh); total += site;
+  parts.push({ key: 'site', label: 'Site climate severity (distance from 24 °C mean)', max: 10, got: site, fit: 1 - harsh });
+  if (avg.rad >= 18 && findOpt('shading', sel.shading).fit[ci] < 0.5) { total -= 5; notes.push('High solar radiation with weak shading (−5).'); tips.push('Add external shading: solar radiation is high at this site.'); }
+  if (code === 'hot-humid' && avg.wind < 8) { total -= 3; notes.push('Low average wind limits cross ventilation (−3).'); tips.push('Use roof vents or fans: average wind is low for a humid climate.'); }
+  const score = Math.max(0, Math.min(100, Math.round(total)));
+  const level = score >= 80 ? 'Excellent match' : score >= 60 ? 'Good, can be improved' : 'Poor match for this climate';
+  return { score, parts, tips, notes, level };
+}
+
+/* ---------- data retrieval ---------- */
+async function getJSON(urls) {            // try back end first, then Open-Meteo directly (works with Live Server)
+  let last;
+  for (const u of urls) { try { const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } catch (e) { last = e; } }
+  throw last || new Error('Request failed');
+}
+async function geocode(q) {               // location search + coordinates
+  const e = encodeURIComponent(q);
+  const d = await getJSON(['/api/geocode?name=' + e, 'https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=' + e]);
+  if (!d.results || !d.results.length) { const err = new Error(`No location found for "${q}". Check the spelling or add a country.`); err.user = true; throw err; }
+  const r = d.results[0];
+  return { name: [r.name, r.admin1, r.country].filter(Boolean).join(', '), lat: r.latitude, lon: r.longitude };
+}
+async function fetchAverages(lat, lon) {  // historical (not current) data, averaged over PERIOD
+  const direct = `https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=${PERIOD.start}&end_date=${PERIOD.end}` +
+    '&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=shortwave_radiation_sum&wind_speed_unit=kmh&timezone=auto';
+  const d = await getJSON([`/api/archive?lat=${lat}&lon=${lon}`, direct]);
+  if (!d.hourly || !d.hourly.temperature_2m) throw new Error('Climate service returned no data');
+  const avg = { temp: meanOf(d.hourly.temperature_2m), hum: meanOf(d.hourly.relative_humidity_2m), wind: meanOf(d.hourly.wind_speed_10m),
+    rad: meanOf(d.daily && d.daily.shortwave_radiation_sum), hours: d.hourly.temperature_2m.length };
+  if (![avg.temp, avg.hum, avg.wind].every(Number.isFinite)) throw new Error('Climate data incomplete for this location');
+  return avg;
+}
+
+if (typeof module !== 'undefined') module.exports = { classify, recommend, calcScore, meanOf, OPTIONS, RECS, CODES };
+
+/* ========= DOM / dashboard ========= */
+if (typeof document !== 'undefined') {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const S = { place: null, avg: null, code: null, sel: null, res: null };
+
+  function showPage(p) {                                   // sidebar navigation
+    document.querySelectorAll('.page').forEach(e => e.classList.toggle('active', e.id === 'page-' + p));
+    document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.page === p));
+    window.scrollTo(0, 0);
+  }
+  function setTheme(t) { document.documentElement.dataset.theme = t; try { localStorage.setItem('ts-theme', t); } catch (e) {} $('themeSel').value = t; }
+  function showError(msg) { const b = $('err'); b.textContent = msg; b.hidden = !msg; }
+
+  function drawHouse() {                                   // SVG changes with the chosen design
+    const s = S.sel || { roof: 'ins_pitched', openings: 'balanced', shading: 'moderate' };
+    $('roof').setAttribute('points', s.roof === 'ins_flat' ? '28,52 172,52 172,40 28,40' : s.roof === 'sloped' ? '14,56 100,14 186,56' : '22,54 100,24 178,54');
+    const w = { small: [12, 12], large: [30, 26], balanced: [20, 18], minimal: [8, 10] }[s.openings];
+    [['win1', 58], ['win2', 118]].forEach(([id, x]) => { const e = $(id); e.setAttribute('x', x + (24 - w[0]) / 2); e.setAttribute('y', 72 + (22 - w[1]) / 2); e.setAttribute('width', w[0]); e.setAttribute('height', w[1]); });
+    $('awn1').style.display = $('awn2').style.display = s.shading === 'none' ? 'none' : '';
+    $('awn1').setAttribute('height', s.shading === 'external' ? 7 : 3); $('awn2').setAttribute('height', s.shading === 'external' ? 7 : 3);
+  }
+
+  function updateDashboard() {                             // dynamic dashboard updates
+    const has = S.avg;
+    $('vTemp').textContent = has ? S.avg.temp.toFixed(1) + ' °C' : '--';
+    $('vHum').textContent = has ? S.avg.hum.toFixed(0) + ' %' : '--';
+    $('vWind').textContent = has ? S.avg.wind.toFixed(1) + ' km/h' : '--';
+    $('vRad').textContent = has ? (S.avg.rad).toFixed(1) + ' MJ/m²/day' : '--';
+    $('vType').textContent = has ? CLIMATES[S.code] : '--';
+    $('vSrc').textContent = has ? `${S.place.name} · Open-Meteo ERA5 archive · ${PERIOD.label}` : 'Enter a location to begin.';
+    if (has) {
+      const r = recommend(S.code);
+      $('rRoof').textContent = r.roof; $('rWalls').textContent = r.walls; $('rMat').textContent = r.materials;
+      $('rVent').textContent = r.ventilation; $('rSolar').textContent = r.solar; $('rOrient').textContent = r.orient;
+      S.res = calcScore(S.sel, S.avg, S.code);
+      $('scoreNum').textContent = S.res.score; $('scoreLevel').textContent = S.res.level;
+      $('ring').style.strokeDashoffset = 314 * (1 - S.res.score / 100);
+      $('scoreWhy').textContent = S.res.parts.filter(p => p.key !== 'site').map(p => `${p.key}: ${(p.got).toFixed(0)}/${p.max}`).join(' · ') + ' · site: ' + S.res.parts[4].got.toFixed(0) + '/10';
+      $('tips').innerHTML = S.res.tips.length ? S.res.tips.map(t => `<li>${esc(t)}</li>`).join('') : '<li>No major improvements needed for this climate.</li>';
+      $('tipsBox').hidden = false;
+      $('dsNote').textContent = `Score updates live. Climate: ${CLIMATES[S.code]}. Score ${S.res.score}/100.`;
+    } else {
+      ['rRoof', 'rWalls', 'rMat', 'rVent', 'rSolar', 'rOrient'].forEach(i => $(i).textContent = '--');
+      $('scoreNum').textContent = '--'; $('scoreLevel').textContent = 'Not analysed yet'; $('ring').style.strokeDashoffset = 314;
+      $('scoreWhy').textContent = ''; $('tipsBox').hidden = true; $('dsNote').textContent = 'Analyse a location on Home first.';
+    }
+    drawHouse(); renderResults();
+  }
+
+  function reportBody() {                                  // used for Results page, download and print
+    if (!S.avg) return '<p class="empty">No analysis yet. Go to Home, enter a location and press <b>Analyse Average Climate</b>.</p>';
+    const r = recommend(S.code), p = S.place;
+    return `<h2>${esc(p.name)}</h2>
+<p>Coordinates: ${p.lat.toFixed(3)}, ${p.lon.toFixed(3)} · Source: Open-Meteo ERA5 historical archive · Period: ${PERIOD.label} (${S.avg.hours} hourly records)</p>
+<h3>Average climate</h3><table><tr><th>Temperature</th><td>${S.avg.temp.toFixed(1)} °C</td></tr><tr><th>Humidity</th><td>${S.avg.hum.toFixed(0)} %</td></tr><tr><th>Wind speed</th><td>${S.avg.wind.toFixed(1)} km/h</td></tr><tr><th>Solar radiation</th><td>${S.avg.rad.toFixed(1)} MJ/m²/day</td></tr><tr><th>Climate type</th><td>${CLIMATES[S.code]}</td></tr></table>
+<h3>Recommended shelter</h3><table><tr><th>Roof</th><td>${esc(r.roof)}</td></tr><tr><th>Walls</th><td>${esc(r.walls)}</td></tr><tr><th>Materials</th><td>${esc(r.materials)}</td></tr><tr><th>Ventilation</th><td>${esc(r.ventilation)}</td></tr><tr><th>Solar protection</th><td>${esc(r.solar)}</td></tr><tr><th>Orientation</th><td>${esc(r.orient)}</td></tr></table>
+<h3>Thermal Comfort Score: ${S.res.score}/100 (${S.res.level})</h3>
+<p>Selected design: ${['roof', 'walls', 'openings', 'shading'].map(k => esc(findOpt(k, S.sel[k]).label)).join('; ')}.</p>
+<table>${S.res.parts.map(x => `<tr><th>${esc(x.label)}</th><td>${x.got.toFixed(1)} / ${x.max}</td></tr>`).join('')}</table>
+${S.res.notes.length ? '<p>' + S.res.notes.map(esc).join(' ') + '</p>' : ''}
+<h3>Improvement suggestions</h3><ul>${S.res.tips.length ? S.res.tips.map(t => `<li>${esc(t)}</li>`).join('') : '<li>None needed.</li>'}</ul>
+<p class="small">Indicative prototype design score, not a certified thermal comfort measurement. Generated ${new Date().toLocaleString()}.</p>`;
+  }
+  function renderResults() { $('reportBox').innerHTML = reportBody(); }
+  function downloadReport() {
+    if (!S.avg) { showPage('home'); showError('Analyse a location before downloading a report.'); return; }
+    const html = `<!doctype html><meta charset="utf-8"><title>THERMOSHELTER report</title><style>body{font:15px/1.5 Segoe UI,sans-serif;max-width:760px;margin:30px auto;color:#0b2545}th{text-align:left;padding:4px 14px 4px 0;vertical-align:top}.small{font-size:12px;color:#555}h1{color:#0f7c78}</style><h1>THERMOSHELTER – Shelter Design Report</h1>${reportBody()}`;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    a.download = 'thermoshelter-report-' + S.place.name.split(',')[0].replace(/\W+/g, '-').toLowerCase() + '.html'; a.click(); URL.revokeObjectURL(a.href);
+  }
+
+  async function analyse() {                               // main workflow
+    const q = $('loc').value.trim(); showError('');
+    if (!q) return showError('Please enter a location, for example Chennai.');
+    const btn = $('go'); btn.classList.add('busy'); btn.disabled = true; btn.querySelector('span').textContent = 'Analysing…';
+    try {
+      const place = await geocode(q);
+      const avg = await fetchAverages(place.lat, place.lon);
+      S.place = place; S.avg = avg; S.code = classify(avg.temp, avg.hum); S.sel = { ...recommend(S.code).sel };
+      syncSelects(); updateDashboard();
+      try { localStorage.setItem('ts-last', q); } catch (e) {}
+    } catch (e) {
+      showError(e.user ? e.message : 'Could not reach the climate data service. Check your internet connection and try again.');
+    } finally { btn.classList.remove('busy'); btn.disabled = false; btn.querySelector('span').textContent = 'Analyse Average Climate'; }
+  }
+  function syncSelects() { for (const k of Object.keys(OPTIONS)) if (S.sel) $('sel-' + k).value = S.sel[k]; }
+
+  function init() {
+    for (const k of Object.keys(OPTIONS)) {                 // build design selectors
+      const s = $('sel-' + k); s.innerHTML = OPTIONS[k].map(o => `<option value="${o.id}">${esc(o.label)}</option>`).join('');
+      s.addEventListener('change', () => { if (!S.avg) { showError('Analyse a location first, then adjust the design.'); showPage('home'); return; } S.sel[k] = s.value; updateDashboard(); });
+    }
+    document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
+    $('go').addEventListener('click', analyse);
+    $('loc').addEventListener('keydown', e => { if (e.key === 'Enter') analyse(); });
+    document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { $('loc').value = c.textContent; analyse(); }));
+    $('useRec').addEventListener('click', () => { if (!S.avg) return showError('Analyse a location first.'); S.sel = { ...recommend(S.code).sel }; syncSelects(); updateDashboard(); });
+    $('dl').addEventListener('click', downloadReport);
+    $('pr').addEventListener('click', () => { showPage('results'); window.print(); });
+    $('themeSel').addEventListener('change', e => setTheme(e.target.value));
+    $('reset').addEventListener('click', () => { S.place = S.avg = S.code = S.sel = S.res = null; $('loc').value = ''; showError(''); try { localStorage.removeItem('ts-last'); } catch (e) {} updateDashboard(); showPage('home'); });
+    let t = 'light'; try { t = localStorage.getItem('ts-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) {}
+    setTheme(t); updateDashboard();
+  }
+  init();
+}
+</script>
+</body>
+</html>
